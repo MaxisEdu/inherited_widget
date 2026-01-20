@@ -1,37 +1,46 @@
 import 'package:flutter/material.dart';
+import 'api_provider.dart';
 
 void main() {
   runApp(
     MaterialApp(
       title: 'Flutter App',
       theme: ThemeData(primarySwatch: Colors.blue),
-      home: HomePage(),
+      home: const ApiProvider(child: HomePage()),
     ),
   );
 }
 
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  Widget build(BuildContext context) {
+    final controller = ApiProvider.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(controller.api.dateAndTime ?? ''),
+      ),
+      body: GestureDetector(
+        onTap: controller.fetchDateAndTime,
+        child: const SizedBox.expand(
+          child: ColoredBox(
+            color: Colors.white,
+            child: Center(child: DateTimeWidget()),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _HomePageState extends State<HomePage> {
-  String title = 'Tap the Screen';
+class DateTimeWidget extends StatelessWidget {
+  const DateTimeWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: GestureDetector(
-        onTap: () {
-          setState(() {
-            title = DateTime.now().toIso8601String();
-          });
-        },
-        child: Container(color: Colors.white),
-      ),
-    );
+    final api = ApiProvider.of(context).api;
+    return Text(api.dateAndTime ?? 'Tap on screen to fetch date and time');
   }
 }
